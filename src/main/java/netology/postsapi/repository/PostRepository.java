@@ -29,19 +29,17 @@ public class PostRepository {
         // Создаем новый пост, когда ID = 0
         if (post.getId() == 0) {
             long id = nextId.getAndIncrement();
-            post.setId(id);
-            posts.put(id, post);
-            return post;
+            Post savedPost = new Post(id, post.getContent());
+            posts.put(id, savedPost);
+            return savedPost;
         }
 
-        // Если запрашиваемого поста нет, возвращаем ошибку 404
-        if (!posts.containsKey(post.getId())) {
+        // Если ID != 0
+        Post updated = posts.computeIfPresent(post.getId(), (id, existing) -> post);
+        if (updated == null) {
             throw new NotFoundException("Post with id " + post.getId() + " not found");
         }
-
-        // Если пост есть
-        posts.put(post.getId(), post);
-        return post;
+        return updated;
     }
 
     public void removeById(long id) {
