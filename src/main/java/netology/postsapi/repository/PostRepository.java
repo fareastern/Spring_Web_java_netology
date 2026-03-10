@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,7 +28,7 @@ public class PostRepository {
 
     public Post save(Post post) {
         // Создаем новый пост, когда ID = 0
-        if (post.getId() == 0) {
+        if (Objects.isNull(post.getId()) || post.getId() == 0) {
             long id = nextId.getAndIncrement();
             Post savedPost = new Post(id, post.getContent());
             posts.put(id, savedPost);
